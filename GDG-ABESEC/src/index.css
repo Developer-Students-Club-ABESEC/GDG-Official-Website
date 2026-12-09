@@ -44,3 +44,8 @@ select,
 .cursor-pointer {
   cursor: pointer;
 }
+
+img {
+  color: transparent;
+  font-size: 0;
+}
