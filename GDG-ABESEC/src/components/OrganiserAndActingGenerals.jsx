@@ -22,7 +22,7 @@ function OrganisersAndActingGenerals() {
       name: "Tajalli Us Samad",
       designation: "Organiser, GDG ABESEC",
       roleBadge: "Organiser",
-      src: "/OrganiserAndAG'sImages/Organiser2.jpg",
+      src: "/OrganiserAndAG'sImages/Organiser2.webp",
       socials: {
         linkedin: "https://www.linkedin.com/in/tajalli-us-samad",
         github: "https://github.com/qrstajalli",
