@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const RING_DEFAULT = 32;
-const RING_PAD = 10; // gap around the icon when locked
+const RING_PAD = 8; // gap between the dock pill and the ring when locked
+const HIT_SLOP = 2; // tolerance so the ring doesn't unlock in the gap between items
 
 export default function CursorTrail() {
   const [isDesktop, setIsDesktop] = useState(true);
@@ -15,7 +16,9 @@ export default function CursorTrail() {
   const dotX = useRef(-100);
   const dotY = useRef(-100);
 
-  const ringSize = useRef(RING_DEFAULT);
+  // width and height are tracked separately so the ring can become a pill
+  const ringW = useRef(RING_DEFAULT);
+  const ringH = useRef(RING_DEFAULT);
 
   const cursorRef = useRef(null);
   const ringRef = useRef(null);
@@ -47,17 +50,27 @@ export default function CursorTrail() {
 
     let animationFrameId;
 
-    // Finds the dock icon the mouse is currently inside, by geometry only.
+    // Finds the dock item the mouse is inside, using its rectangle.
     const findLock = () => {
       const els = document.querySelectorAll("[data-cursor-lock]");
+      const mx = cursorX.current;
+      const my = cursorY.current;
       for (const el of els) {
         const r = el.getBoundingClientRect();
         if (r.width === 0) continue;
-        const cx = r.left + r.width / 2;
-        const cy = r.top + r.height / 2;
-        const radius = r.width / 2;
-        const dist = Math.hypot(cursorX.current - cx, cursorY.current - cy);
-        if (dist <= radius) return { x: cx, y: cy, size: r.width };
+        if (
+          mx >= r.left - HIT_SLOP &&
+          mx <= r.right + HIT_SLOP &&
+          my >= r.top - HIT_SLOP &&
+          my <= r.bottom + HIT_SLOP
+        ) {
+          return {
+            x: r.left + r.width / 2,
+            y: r.top + r.height / 2,
+            w: r.width,
+            h: r.height,
+          };
+        }
       }
       return null;
     };
@@ -67,7 +80,8 @@ export default function CursorTrail() {
 
       const targetX = lock ? lock.x : cursorX.current;
       const targetY = lock ? lock.y : cursorY.current;
-      const targetSize = lock ? lock.size + RING_PAD : RING_DEFAULT;
+      const targetW = lock ? lock.w + RING_PAD : RING_DEFAULT;
+      const targetH = lock ? lock.h + RING_PAD : RING_DEFAULT;
 
       const ringLerp = lock ? 0.28 : 0.18;
       const dotLerp = lock ? 0.35 : 0.3;
@@ -78,7 +92,8 @@ export default function CursorTrail() {
       dotX.current += (targetX - dotX.current) * dotLerp;
       dotY.current += (targetY - dotY.current) * dotLerp;
 
-      ringSize.current += (targetSize - ringSize.current) * 0.22;
+      ringW.current += (targetW - ringW.current) * 0.22;
+      ringH.current += (targetH - ringH.current) * 0.22;
 
       const dx = dotX.current - delayedX.current;
       const dy = dotY.current - delayedY.current;
@@ -97,12 +112,14 @@ export default function CursorTrail() {
       }
 
       if (ringRef.current) {
-        ringRef.current.style.width = `${ringSize.current}px`;
-        ringRef.current.style.height = `${ringSize.current}px`;
+        ringRef.current.style.width = `${ringW.current}px`;
+        ringRef.current.style.height = `${ringH.current}px`;
       }
 
       if (dotRef.current) {
         dotRef.current.style.transform = `translate3d(${dotX.current}px, ${dotY.current}px, 0) translate(-50%, -50%)`;
+        // hide the dot while locked so it doesn't sit on top of the label
+        dotRef.current.style.opacity = lock ? "0" : "1";
       }
 
       animationFrameId = requestAnimationFrame(loop);
@@ -148,6 +165,7 @@ export default function CursorTrail() {
           top: 0,
           transform: "translate3d(-100px, -100px, 0)",
           willChange: "transform",
+          transition: "opacity 0.2s ease",
         }}
       >
         <div className="w-[5px] h-[5px] bg-[#a6cfff] rounded-full" />
