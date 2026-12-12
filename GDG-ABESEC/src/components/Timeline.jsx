@@ -185,42 +185,9 @@ const EventsTimelineWithUpcoming = () => {
     const titleY = useTransform(springY, [-0.5, 0.5], [-20, 20]);
     const titleRotate = useTransform(springX, [-0.5, 0.5], [-1.2, 1.2]);
 
-    const countX = useTransform(springX, [-0.5, 0.5], [-38, 38]);
-    const countY = useTransform(springY, [-0.5, 0.5], [-26, 26]);
-
     const glareX = useTransform(springX, [-0.5, 0.5], [0, 100]);
     const glareY = useTransform(springY, [-0.5, 0.5], [0, 100]);
     const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(176,130,255,0.22), transparent 45%)`;
-
-    const calculateTimeLeft = () => {
-      const difference = new Date(upcomingEvent.date).getTime() - Date.now();
-
-      if (difference <= 0) return null;
-
-      return {
-        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-        minutes: Math.floor((difference / (1000 * 60)) % 60),
-        seconds: Math.floor((difference / 1000) % 60),
-      };
-    };
-
-    const [timeLeft, setTimeLeft] = useState(calculateTimeLeft);
-
-    useEffect(() => {
-      const timer = setInterval(() => {
-        setTimeLeft(calculateTimeLeft());
-      }, 1000);
-
-      return () => clearInterval(timer);
-    }, []);
-
-    const countdown = [
-      { label: "DAYS", value: timeLeft?.days },
-      { label: "HOURS", value: timeLeft?.hours },
-      { label: "MINUTES", value: timeLeft?.minutes },
-      { label: "SECONDS", value: timeLeft?.seconds },
-    ];
 
     const handlePointerMove = (event) => {
       if (event.pointerType !== "mouse" || !areaRef.current) return;
@@ -236,65 +203,66 @@ const EventsTimelineWithUpcoming = () => {
     };
 
     return (
-      <section className="w-full bg-black px-3 py-8 sm:px-4 sm:py-10 md:py-14" style={{ perspective: 1200 }}>
-        <a
+      <section
+        className="w-full bg-black px-4 py-10 sm:px-6 sm:py-14"
+        style={{ perspective: 1200, fontFamily: "'Inter', sans-serif" }}
+      >
+        <div className="mx-auto mb-6 max-w-6xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white/50 sm:text-sm">
+            Upcoming event
+          </p>
+        </div>
+        <div
           ref={areaRef}
-          href={upcomingEvent.link}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Register for ${upcomingEvent.name} on Unstop`}
           onPointerMove={handlePointerMove}
           onPointerLeave={resetPointer}
-          className="exora-link group mx-auto block w-full max-w-6xl cursor-pointer"
+          className="exora-link group mx-auto block w-full max-w-6xl"
+          aria-label="Upcoming event announcement"
         >
           <MotionDiv
             style={{ rotateX: cardRotateX, rotateY: cardRotateY, transformPerspective: 1200 }}
             className="w-full rounded-[1.5rem] shadow-[0_12px_50px_rgba(0,0,0,0.4)] transition-shadow duration-500 group-hover:shadow-[0_20px_70px_rgba(120,70,200,0.3)] sm:rounded-[2rem]"
           >
-            <div
-              className="exora-card relative h-[400px] w-full overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#070712] transition-[border-color] duration-500 group-hover:border-fuchsia-200/40 sm:h-[500px] sm:rounded-[2rem] md:h-[580px]"
-            >
+            <div className="exora-card relative min-h-[430px] overflow-hidden rounded-[1.5rem] border border-white/10 bg-black transition-[border-color] duration-500 group-hover:border-fuchsia-200/40 sm:min-h-[500px] sm:rounded-[2rem] md:min-h-[580px]">
               <MotionDiv
                 className="exora-art absolute -inset-8 bg-cover"
                 style={{
                   backgroundImage: `url(${upcomingEvent.background})`,
-                  backgroundPosition: 'center top',
+                  backgroundPosition: "center top",
                   x: bgX,
                   y: bgY,
                 }}
               />
-
               <MotionDiv
                 className="pointer-events-none absolute inset-0 mix-blend-screen"
                 style={{ backgroundImage: glareBg }}
               />
-
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/50" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/90" />
 
               <div
-                className="pointer-events-none absolute left-1/2 top-[8%] z-20 w-[150%] -translate-x-1/2 sm:top-[2%] sm:w-full"
+                className="pointer-events-none absolute left-1/2 top-[5%] z-20 w-[150%] -translate-x-1/2 sm:top-[2%] sm:w-full"
                 style={{ aspectRatio: STAGE_RATIO }}
               >
                 <MotionDiv className="absolute inset-0" style={{ x: lineX, y: lineY }}>
                   <div className="h-full w-full origin-[50%_30%] scale-[0.76] sm:scale-100">
-                  <div className="exora-float-slow relative h-full w-full">
-                    <img
-                      src={upcomingEvent.line}
-                      alt=""
-                      aria-hidden="true"
-                      className="absolute inset-0 h-full w-full select-none"
-                      draggable={false}
-                    />
-                    <MotionDiv className="absolute inset-0" style={{ x: walkerX }}>
+                    <div className="exora-float-slow relative h-full w-full">
                       <img
-                        src={upcomingEvent.walker}
+                        src={upcomingEvent.line}
                         alt=""
                         aria-hidden="true"
-                        className="h-full w-full select-none"
+                        className="absolute inset-0 h-full w-full select-none"
                         draggable={false}
                       />
-                    </MotionDiv>
-                  </div>
+                      <MotionDiv className="absolute inset-0" style={{ x: walkerX }}>
+                        <img
+                          src={upcomingEvent.walker}
+                          alt=""
+                          aria-hidden="true"
+                          className="h-full w-full select-none"
+                          draggable={false}
+                        />
+                      </MotionDiv>
+                    </div>
                   </div>
                 </MotionDiv>
 
@@ -314,50 +282,44 @@ const EventsTimelineWithUpcoming = () => {
                 </MotionDiv>
               </div>
 
-              <MotionDiv
-                className="absolute inset-x-0 bottom-[5%] z-30 flex flex-col items-center px-4 text-center sm:bottom-[6%]"
-                style={{ x: countX, y: countY }}
+              <div
+                className="absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-3 px-5 pb-7 text-center sm:pb-10"
+                style={{ x: useTransform(springX, [-0.5, 0.5], [-12, 12]) }}
               >
-                {timeLeft ? (
-                  <div className="relative w-full max-w-[16.5rem] sm:max-w-[26rem]">
-                    <div>
-                      <div className="countdown-panel relative isolate overflow-hidden rounded-xl border border-white/20 px-1 py-2 shadow-[inset_0_1px_1px_rgba(255,255,255,0.35),0_18px_30px_rgba(0,0,0,0.55),0_0_28px_rgba(150,90,240,0.22)] sm:rounded-2xl sm:px-4 sm:py-3.5">
-                        <div className="relative z-10 grid grid-cols-4 divide-x divide-white/20">
-                          {countdown.map((item) => (
-                            <div key={item.label} className="flex min-w-0 flex-col items-center px-0.5 sm:px-2">
-                              <div className="event-clock-font text-[clamp(1.05rem,5.8vw,1.3rem)] font-medium leading-none tracking-[-0.05em] tabular-nums text-white drop-shadow-[0_0_8px_rgba(200,150,255,0.45)] sm:text-[1.7rem]">
-                                {String(item.value ?? 0).padStart(2, "0")}
-                              </div>
-                              <span className="mt-1.5 font-[Inter,Arial,sans-serif] text-[6px] font-medium tracking-[0.08em] text-white/75 sm:text-[9px] sm:tracking-[0.22em]">
-                                {item.label}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                      <div className="mx-auto mt-1 h-2 w-3/4 rounded-full bg-black/60 blur-md" />
-                      <p className="mt-0.5 font-[Inter,Arial,sans-serif] text-[8px] font-medium tracking-[0.18em] text-white/80 sm:text-[10px] sm:tracking-[0.24em]">
-                        THE COUNTDOWN BEGINS
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <h3 className="rounded-2xl border border-white/20 bg-black/40 px-6 py-3 text-2xl font-black tracking-widest text-white sm:text-4xl">
-                    LIVE NOW
-                  </h3>
-                )}
-              </MotionDiv>
-
-              <div className="pointer-events-none absolute right-4 top-4 z-50 flex h-9 w-9 -translate-x-2 translate-y-2 items-center justify-center rounded-full border border-fuchsia-200/30 bg-black/60 text-white opacity-0 backdrop-blur-md transition-all duration-500 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 sm:h-11 sm:w-11">
-                <ArrowUpRight className="h-4 w-4 sm:h-5 sm:w-5" />
+                <p className="text-sm font-medium tracking-wide text-white/80 sm:text-base">
+                  {new Intl.DateTimeFormat("en", {
+                    dateStyle: "long",
+                    timeStyle: "short",
+                  }).format(new Date(upcomingEvent.date))}
+                </p>
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md transition-colors group-hover:border-fuchsia-200/60 group-hover:bg-black/70 sm:text-sm">
+                  View event details
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
               </div>
 
-              <div className="pointer-events-none absolute inset-3 z-40 rounded-[1.5rem] border border-white/10" />
+              <div className="pointer-events-none absolute inset-3 z-40 rounded-[1.2rem] border border-white/10 sm:inset-4 sm:rounded-[1.5rem]" />
               <div className="pointer-events-none absolute bottom-0 left-0 z-40 h-px w-full bg-gradient-to-r from-indigo-400/50 via-fuchsia-500/80 to-orange-300/60 opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
+              <div
+                role="status"
+                aria-live="polite"
+                className="absolute inset-3 z-50 flex flex-col items-center justify-center rounded-[1.2rem] border border-white/10 bg-black px-6 text-center sm:inset-4 sm:rounded-[1.5rem]"
+              >
+                <p className="text-xs font-medium uppercase tracking-[0.3em] text-white/50 sm:text-sm">
+                  Upcoming event
+                </p>
+                <h2 className="mt-5 text-4xl font-semibold uppercase tracking-tight text-white sm:text-6xl md:text-7xl">
+                  Coming soon
+                </h2>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-white/60 sm:text-base">
+                  Our next event will be announced here. Stay tuned.
+                </p>
+              </div>
             </div>
           </MotionDiv>
-        </a>
+        </div>
       </section>
+  
     );
   };
 

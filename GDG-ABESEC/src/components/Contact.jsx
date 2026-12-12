@@ -180,9 +180,8 @@ export default function Contact() {
   }, []);
 
   // Shared class for Navbar Animation
-  const navAnimationClass = `transition-transform duration-300 ease-in-out ${
-    isNavbarVisible ? "translate-y-0" : "-translate-y-[250%]"
-  }`;
+  const navAnimationClass = `transition-transform duration-300 ease-in-out ${isNavbarVisible ? "translate-y-0" : "-translate-y-[250%]"
+    }`;
 
   return (
     <>
@@ -221,11 +220,11 @@ export default function Contact() {
       {/* ================= UPDATED BRANDING ================= */}
       <div className="fixed top-4 left-4 md:top-8 md:left-8 z-20 flex flex-col gap-2 pointer-events-none">
         <div className="flex items-center gap-2 pointer-events-auto">
-           <img
-                                  src={logo}
-                                  className="h-8 w-10 sm:h-12 sm:w-14 md:h-14 md:w-20"
-                                  alt="gdgLogo"
-                                />
+          <img
+            src={logo}
+            className="h-8 w-10 sm:h-12 sm:w-14 md:h-14 md:w-20"
+            alt="gdgLogo"
+          />
 
           <AnimatePresence>
             {showBrandText && (
@@ -307,10 +306,10 @@ export default function Contact() {
             }}
           >
             <motion.span
-            initial={{ backgroundSize: "0% 4px" }}
-            animate={{ backgroundSize: "100% 4px" }}
-            transition={{ duration: 0.5, delay: 0.8, ease: "easeOut" }}
-            className="
+              initial={{ backgroundSize: "0% 4px" }}
+              animate={{ backgroundSize: "100% 4px" }}
+              transition={{ duration: 0.5, delay: 0.8, ease: "easeOut" }}
+              className="
             inline
             leading-[1.25]
             bg-[linear-gradient(#ffffff,#ffffff)]
@@ -321,7 +320,7 @@ export default function Contact() {
             [-webkit-box-decoration-break:clone]
             ">
               GET IN TOUCH
-              </motion.span>
+            </motion.span>
 
           </motion.h1>
 
@@ -439,7 +438,8 @@ export default function Contact() {
                             <p className="text-[#a3a3a3] font-medium">
                               {info.content}
                             </p>
-                            <p className="text-[#737373] text-sm mt-1">
+                            <p className="text-[#a3a3a3] font-medium">
+                              {/* old version <p className="text-[#737373] text-sm mt-1"> */}
                               {info.subContent}
                             </p>
                           </div>
