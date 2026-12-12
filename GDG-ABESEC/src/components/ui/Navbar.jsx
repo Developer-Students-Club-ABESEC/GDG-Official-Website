@@ -1,6 +1,6 @@
 "use client";
-import React, { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import {
   IconHome,
   IconInfoCircle,
@@ -18,7 +18,6 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import { useEffect } from "react";
 
 const MotionLink = motion(Link);
 
@@ -135,8 +134,6 @@ const FloatingDockMobile = ({ items, className }) => {
 
 /* ============================================================
    DESKTOP FLOATING DOCK
-   top-24 (was top-14) so the arc above the icon isn't clipped
-   by the top of the viewport.
 ============================================================ */
 
 const FloatingDockDesktop = ({ items, className }) => {
@@ -147,7 +144,7 @@ const FloatingDockDesktop = ({ items, className }) => {
       onMouseMove={(e) => mouseX.set(e.pageX)}
       onMouseLeave={() => mouseX.set(Infinity)}
       className={cn(
-        "fixed mx-auto top-[58px] left-1/2 z-[100] -translate-x-1/2 transform h-16 items-end gap-3.5 rounded-2xl px-4 pb-3 hidden lg:flex shadow-2xl backdrop-blur-md bg-white/5 border border-white/10",
+        "fixed mx-auto top-[48px] left-1/2 z-[100] -translate-x-1/2 transform h-16 items-end gap-3.5 rounded-2xl px-4 pb-3 hidden lg:flex shadow-2xl backdrop-blur-md bg-white/5 border border-white/10",
         className,
       )}
     >
@@ -159,88 +156,70 @@ const FloatingDockDesktop = ({ items, className }) => {
 };
 
 /* ============================================================
-   NORTHERN-ARC TEXT, letters pop in one at a time
-   Each letter is placed on the top half of a circle around the
-   icon and rotated to follow the curve. Fixed, no spinning.
-============================================================ */
-
-const ARC_R = 58; // distance from icon center to the letters' baseline
-const LETTER_STEP = 16; // px of arc length per letter
-const LETTER_DELAY = 0.06; // seconds between letters
-
-function TextArc({ title, colorClass }) {
-  const letters = title.toUpperCase().split("");
-  const step = LETTER_STEP / ARC_R; // radians per letter
-  const start = -((letters.length - 1) * step) / 2; // center the word on top
-
-  return (
-    <div
-      className="pointer-events-none absolute left-1/2 top-1/2 z-10"
-      style={{ width: 0, height: 0 }}
-    >
-      {letters.map((ch, i) => {
-        const a = start + i * step;
-        return (
-          <div
-            key={i}
-            className="absolute left-0 top-0"
-            style={{
-              transform: `translate(${Math.sin(a) * ARC_R}px, ${
-                -Math.cos(a) * ARC_R
-              }px) rotate(${a}rad)`,
-            }}
-          >
-            <div className="-translate-x-1/2 -translate-y-1/2">
-              <motion.span
-                initial={{ opacity: 0, y: 10, scale: 0.4 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.08 } }}
-                transition={{
-                  delay: i * LETTER_DELAY,
-                  type: "spring",
-                  stiffness: 500,
-                  damping: 16,
-                }}
-                className={cn(
-                  "block select-none text-[14px] font-extrabold leading-none",
-                  colorClass,
-                )}
-                style={{ textShadow: "0 2px 6px rgba(0,0,0,0.6)" }}
-              >
-                {ch}
-              </motion.span>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/* ============================================================
    DOCK ITEM
-   data-cursor-lock lets the custom cursor find and track this
-   element on its own, no shared imports needed.
+   - Softer magnification (peak 72 instead of 88, icon 30 instead of 36)
+   - Better-damped spring (one small overshoot, no wobble)
+   - The label stays open when the item is hovered OR is the
+     current page. Circle size and label space are separate
+     springs so they can move independently.
 ============================================================ */
+
+const BASE_MAX = 72;
+const SPRING = { stiffness: 220, damping: 20, mass: 0.6 };
+
+// "/#about" lives on the home route, so it needs the hash to tell it apart from Home
+function isActiveHref(href, pathname, hash) {
+  if (href === "/#about") return pathname === "/" && hash === "#about";
+  if (href === "/") return pathname === "/" && hash !== "#about";
+  return pathname.startsWith(href);
+}
 
 function IconContainer({ mouseX, title, icon, href, colorClass }) {
   let ref = useRef(null);
+  const labelRef = useRef(null);
+  const [labelW, setLabelW] = useState(0);
+  const [hovered, setHovered] = useState(false);
+
+  const { pathname, hash } = useLocation();
+  const active = isActiveHref(href, pathname, hash);
+  const showLabel = hovered || active;
+
+  // Measure the label's natural width (span is `w-max`)
+  useLayoutEffect(() => {
+    if (labelRef.current) setLabelW(labelRef.current.offsetWidth);
+  }, [title]);
 
   let distance = useTransform(mouseX, (val) => {
     let bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
     return val - bounds.x - bounds.width / 2;
   });
 
-  let width = useSpring(useTransform(distance, [-150, 0, 150], [42, 88, 42]));
-  let height = useSpring(useTransform(distance, [-150, 0, 150], [42, 88, 42]));
-  let widthIcon = useSpring(
-    useTransform(distance, [-150, 0, 150], [20, 36, 20]),
-  );
-  let heightIcon = useSpring(
-    useTransform(distance, [-150, 0, 150], [20, 36, 20]),
-  );
+  // magnification targets
+  let baseW = useTransform(distance, [-150, 0, 150], [42, BASE_MAX, 42]);
+  let baseH = useTransform(distance, [-150, 0, 150], [42, BASE_MAX, 42]);
+  let baseIcon = useTransform(distance, [-150, 0, 150], [20, 30, 20]);
 
-  const [hovered, setHovered] = useState(false);
+  // plain (non-spring) values that only change spring targets
+  const hover = useMotionValue(0);
+  const extra = useMotionValue(0);
+
+  useEffect(() => {
+    hover.set(hovered ? 1 : 0); // only hover pushes the circle to full size
+    extra.set(showLabel ? labelW : 0); // hover OR active opens the label
+  }, [hovered, showLabel, labelW, hover, extra]);
+
+  // circle part and label part each get one spring
+  const circleW = useSpring(
+    useTransform([baseW, hover], ([b, h]) => b + (BASE_MAX - b) * h),
+    SPRING,
+  );
+  const labelSpace = useSpring(extra, SPRING);
+  const width = useTransform([circleW, labelSpace], ([c, l]) => c + Math.max(0, l));
+  const height = useSpring(baseH, SPRING);
+  const iconSize = useSpring(baseIcon, SPRING);
+  const reveal = useTransform(labelSpace, (l) =>
+    Math.min(labelW, Math.max(0, l)),
+  );
 
   return (
     <Link to={href} className={cn("relative", hovered && "z-20")}>
@@ -250,18 +229,38 @@ function IconContainer({ mouseX, title, icon, href, colorClass }) {
         style={{ width, height }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className="relative flex aspect-square items-center justify-center rounded-full bg-white/10 backdrop-blur-md border border-white/20 transition-colors duration-300 hover:border-white/40 shadow-lg cursor-pointer"
+        className={cn(
+          "relative flex items-center justify-center overflow-hidden rounded-full backdrop-blur-md border transition-colors duration-300 shadow-lg cursor-pointer",
+          active
+            ? "bg-white/20 border-white/50"
+            : "bg-white/10 border-white/20 hover:border-white/40",
+        )}
       >
         <motion.div
-          style={{ width: widthIcon, height: heightIcon }}
-          className="flex items-center justify-center"
+          style={{ width: iconSize, height: iconSize }}
+          className="flex shrink-0 items-center justify-center"
         >
           {icon}
         </motion.div>
 
-        <AnimatePresence>
-          {hovered && <TextArc title={title} colorClass={colorClass} />}
-        </AnimatePresence>
+        <motion.div
+          style={{ width: reveal }}
+          className="shrink-0 overflow-hidden"
+        >
+          <motion.span
+            ref={labelRef}
+            initial={false}
+            animate={{ opacity: showLabel ? 1 : 0 }}
+            transition={{ duration: showLabel ? 0.2 : 0.1 }}
+            style={{ paddingLeft: 8 }}
+            className={cn(
+              "block w-max select-none whitespace-nowrap text-[15px] font-semibold leading-none",
+              colorClass,
+            )}
+          >
+            {title}
+          </motion.span>
+        </motion.div>
       </motion.div>
     </Link>
   );
