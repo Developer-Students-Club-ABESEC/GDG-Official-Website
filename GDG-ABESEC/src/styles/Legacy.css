@@ -1078,7 +1078,8 @@ body:has(.legacy-page) .gdg-site-header * { text-shadow: none !important; }
 .archive-footer :is(a, button):hover { color: var(--pastel-blue); }
 .archive-footer a[aria-label="Instagram"]:hover { color: var(--pastel-pink); }
 .archive-footer footer > .absolute { background: none !important; }
-.archive-footer .gdg-footer-wordmark text { stroke: var(--pastel-blue); transition: stroke .35s cubic-bezier(.22,1,.36,1), opacity .35s cubic-bezier(.22,1,.36,1); }
+.archive-footer .gdg-footer-wordmark text { transition: stroke .35s cubic-bezier(.22,1,.36,1), opacity .35s cubic-bezier(.22,1,.36,1); }
+.archive-footer .gdg-footer-wordmark text:not([mask]) { stroke: var(--pastel-blue); }
 .archive-footer #textGradient stop:nth-child(1) { stop-color: var(--pastel-yellow); }
 .archive-footer #textGradient stop:nth-child(2) { stop-color: var(--pastel-red); }
 .archive-footer #textGradient stop:nth-child(3) { stop-color: var(--pastel-green); }
