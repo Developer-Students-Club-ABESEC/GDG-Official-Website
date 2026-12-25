@@ -1,4 +1,3 @@
-import Navbar from "./ui/Navbar";
 import { motion, AnimatePresence } from "framer-motion";
 import Tilt from "react-parallax-tilt";
 import {
@@ -10,8 +9,8 @@ import {
   MessageSquare,
   Loader2,
 } from "lucide-react";
-import React, { useState, useEffect } from "react";
-import logo from "/logo.webp";
+import { useState } from "react";
+import PageHero from "./PageHero";
 
 export default function Contact() {
   /* ================= EXISTING LOGIC (UNCHANGED) ================= */
@@ -180,9 +179,8 @@ export default function Contact() {
   }, []);
 
   // Shared class for Navbar Animation
-  const navAnimationClass = `transition-transform duration-300 ease-in-out ${
-    isNavbarVisible ? "translate-y-0" : "-translate-y-[250%]"
-  }`;
+  const navAnimationClass = `transition-transform duration-300 ease-in-out ${isNavbarVisible ? "translate-y-0" : "-translate-y-[250%]"
+    }`;
 
   return (
     <>
@@ -221,11 +219,11 @@ export default function Contact() {
       {/* ================= UPDATED BRANDING ================= */}
       <div className="fixed top-4 left-4 md:top-8 md:left-8 z-20 flex flex-col gap-2 pointer-events-none">
         <div className="flex items-center gap-2 pointer-events-auto">
-           <img
-                                  src={logo}
-                                  className="h-8 w-10 sm:h-12 sm:w-14 md:h-14 md:w-20"
-                                  alt="gdgLogo"
-                                />
+          <img
+            src={logo}
+            className="h-8 w-10 sm:h-12 sm:w-14 md:h-14 md:w-20"
+            alt="gdgLogo"
+          />
 
           <AnimatePresence>
             {showBrandText && (
@@ -307,10 +305,10 @@ export default function Contact() {
             }}
           >
             <motion.span
-            initial={{ backgroundSize: "0% 4px" }}
-            animate={{ backgroundSize: "100% 4px" }}
-            transition={{ duration: 0.5, delay: 0.8, ease: "easeOut" }}
-            className="
+              initial={{ backgroundSize: "0% 4px" }}
+              animate={{ backgroundSize: "100% 4px" }}
+              transition={{ duration: 0.5, delay: 0.8, ease: "easeOut" }}
+              className="
             inline
             leading-[1.25]
             bg-[linear-gradient(#ffffff,#ffffff)]
@@ -321,7 +319,7 @@ export default function Contact() {
             [-webkit-box-decoration-break:clone]
             ">
               GET IN TOUCH
-              </motion.span>
+            </motion.span>
 
           </motion.h1>
 
@@ -357,19 +355,18 @@ export default function Contact() {
       </motion.section>
 
       {/* REDESIGNED CONTACT SECTION (UNCHANGED) */}
-      <section className="w-full py-20 bg-[#0a0a0a] text-white">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 md:px-12">
+      <section className="gdg-section w-full bg-[#0a0a0a] text-white">
+        <div className="gdg-container">
           {/* Section Header */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="mb-(--gdg-content-gap) text-center"
           >
             <h2
-              className="text-4xl sm:text-5xl md:text-6xl font-bold mb-4"
-              style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+              className="gdg-section-title mb-4 font-bold"
             >
               Let's <span className="text-[#4285F4]">Connect</span>
             </h2>
@@ -380,7 +377,7 @@ export default function Contact() {
           </motion.div>
 
           {/* Main Content Grid */}
-          <div className="grid lg:grid-cols-5 gap-10 lg:gap-16 items-center">
+          <div className="grid items-center gap-(--gdg-content-gap) lg:grid-cols-5">
             {/* Left Side - Contact Info Cards */}
             <motion.div
               variants={containerVariants}
@@ -439,7 +436,8 @@ export default function Contact() {
                             <p className="text-[#a3a3a3] font-medium">
                               {info.content}
                             </p>
-                            <p className="text-[#737373] text-sm mt-1">
+                            <p className="text-[#a3a3a3] font-medium">
+                              {/* old version <p className="text-[#737373] text-sm mt-1"> */}
                               {info.subContent}
                             </p>
                           </div>
