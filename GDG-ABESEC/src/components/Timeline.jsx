@@ -35,6 +35,19 @@ const EventsTimelineWithUpcoming = () => {
   const pastEvents = [
     {
       id: 0,
+      name: "Tech Winter Break 2.0",
+      date: "December 19, 2026",
+      description: "An engaging technology workshop exploring Agentic AI and Web3, featuring insightful sessions, hands-on learning, and a glimpse into the future of intelligent and decentralized technologies.",
+      coverImage: "/twb-cover.webp",
+      gallery: [
+        "/twb1.webp",
+        "/twb2.webp",
+        "/twb3.webp",
+        "/twb4.webp"
+      ]
+    },
+    {
+      id: 1,
       name: "Exora",
       date: "March 21, 2026",
       description: "A showcase of innovative projects and ideas from students, featuring interactive demos, presentations, and networking opportunities.",
@@ -47,7 +60,7 @@ const EventsTimelineWithUpcoming = () => {
       ]
     },
     {
-      id: 1,
+      id: 2,
       name: "MTG 2.0",
       date: "November 29, 2025",
       description: "Annual technology conference featuring keynote speakers from leading tech companies and interactive workshops on AI, blockchain, and cloud computing.",
@@ -60,7 +73,7 @@ const EventsTimelineWithUpcoming = () => {
       ]
     },
     {
-      id: 2,
+      id: 3,
       name: "Hackheaven 2.0",
       date: "May 3, 2025",
       description: "24-hour coding marathon where developers collaborated to build innovative solutions for real-world problems. Amazing projects were showcased.",
@@ -73,7 +86,7 @@ const EventsTimelineWithUpcoming = () => {
       ]
     },
     {
-      id: 3,
+      id: 4,
       name: "Tech Winter Break",
       date: "December 26, 2024",
       description: "Yearly gathering for networking, knowledge sharing, and building connections. Featured lightning talks and open discussions on latest trends.",
@@ -86,7 +99,7 @@ const EventsTimelineWithUpcoming = () => {
       ]
     },
     {
-      id: 4,
+      id: 5,
       name: "Branch & Beyond",
       date: "July 3, 2024",
       description: "Hands-on workshops covering modern web development, design thinking, and git methodologies for all skill levels.",
