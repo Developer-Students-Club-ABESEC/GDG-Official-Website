@@ -322,7 +322,7 @@ const EventsTimelineWithUpcoming = () => {
               </div>
             </div>
           </MotionDiv>
-        </a>
+        </div>
       </section>
   
     );
