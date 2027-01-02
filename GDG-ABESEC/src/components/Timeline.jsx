@@ -200,7 +200,7 @@ const EventsTimelineWithUpcoming = () => {
 
     const glareX = useTransform(springX, [-0.5, 0.5], [0, 100]);
     const glareY = useTransform(springY, [-0.5, 0.5], [0, 100]);
-    const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(176,130,255,0.22), transparent 45%)`;
+    const glareBg = useMotionTemplate`radial-gradient(circle at ${glareX}% ${glareY}%, rgba(66,133,244,0.22), transparent 45%)`;
 
     const handlePointerMove = (event) => {
       if (event.pointerType !== "mouse" || !areaRef.current) return;
@@ -216,7 +216,7 @@ const EventsTimelineWithUpcoming = () => {
     };
 
     return (
-      <section className="gdg-container gdg-section bg-black" style={{ perspective: 1200 }}>
+      <section className="w-full gdg-section bg-black" style={{ perspective: 1200 }}>
         <a
           ref={areaRef}
           onPointerMove={handlePointerMove}
@@ -226,9 +226,9 @@ const EventsTimelineWithUpcoming = () => {
         >
           <MotionDiv
             style={{ rotateX: cardRotateX, rotateY: cardRotateY, transformPerspective: 1200 }}
-            className="w-full rounded-[1.5rem] shadow-[0_12px_50px_rgba(0,0,0,0.4)] transition-shadow duration-500 group-hover:shadow-[0_20px_70px_rgba(120,70,200,0.3)] sm:rounded-[2rem]"
+            className="w-full rounded-[1.5rem] shadow-[0_12px_50px_rgba(0,0,0,0.4)] transition-shadow duration-500 group-hover:shadow-[0_20px_70px_rgba(66,133,244,0.3)] sm:rounded-[2rem]"
           >
-            <div className="exora-card relative min-h-[430px] overflow-hidden rounded-[1.5rem] border border-white/10 bg-black transition-[border-color] duration-500 group-hover:border-fuchsia-200/40 sm:min-h-[500px] sm:rounded-[2rem] md:min-h-[580px]">
+            <div className="exora-card relative min-h-[430px] overflow-hidden rounded-[1.5rem] border border-white/10 bg-black transition-[border-color] duration-500 group-hover:border-blue-400/50 sm:min-h-[500px] sm:rounded-[2rem] md:min-h-[580px]">
               <MotionDiv
                 className="exora-art absolute -inset-8 bg-cover"
                 style={{
@@ -255,7 +255,7 @@ const EventsTimelineWithUpcoming = () => {
                         src={upcomingEvent.line}
                         alt=""
                         aria-hidden="true"
-                        className="absolute inset-0 h-full w-full select-none"
+                        className="exora-accent-art absolute inset-0 h-full w-full select-none"
                         draggable={false}
                       />
                       <MotionDiv className="absolute inset-0" style={{ x: walkerX }}>
@@ -278,7 +278,7 @@ const EventsTimelineWithUpcoming = () => {
                   <img
                     src={upcomingEvent.title}
                     alt={upcomingEvent.name}
-                    className="absolute inset-0 h-full w-full select-none"
+                    className="exora-accent-art absolute inset-0 h-full w-full select-none"
                     draggable={false}
                   />
                   <p className="tagline-text absolute left-1/2 top-[79%] w-[62%] -translate-x-1/2 text-center text-[9px] font-medium leading-snug tracking-[0.04em] sm:w-[56%] sm:text-sm md:text-base">
@@ -297,14 +297,14 @@ const EventsTimelineWithUpcoming = () => {
                     timeStyle: "short",
                   }).format(new Date(upcomingEvent.date))}
                 </p>
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md transition-colors group-hover:border-fuchsia-200/60 group-hover:bg-black/70 sm:text-sm">
+                <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/50 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] text-white backdrop-blur-md transition-colors group-hover:border-blue-400/60 group-hover:bg-black/70 sm:text-sm">
                   View event details
                   <ArrowUpRight className="h-4 w-4" />
                 </span>
               </div>
 
               <div className="pointer-events-none absolute inset-3 z-40 rounded-[1.2rem] border border-white/10 sm:inset-4 sm:rounded-[1.5rem]" />
-              <div className="pointer-events-none absolute bottom-0 left-0 z-40 h-px w-full bg-gradient-to-r from-indigo-400/50 via-fuchsia-500/80 to-orange-300/60 opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
+              <div className="pointer-events-none absolute bottom-0 left-0 z-40 h-px w-full bg-gradient-to-r from-blue-400/40 via-blue-500/80 to-blue-300/50 opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
               <div
                 role="status"
                 aria-live="polite"
@@ -395,8 +395,8 @@ const EventsTimelineWithUpcoming = () => {
 
           .countdown-panel {
             background:
-              radial-gradient(ellipse at 18% 120%, rgba(140, 80, 230, 0.35), transparent 58%),
-              linear-gradient(135deg, rgba(22, 14, 44, 0.6), rgba(0, 0, 0, 0.45));
+              radial-gradient(ellipse at 18% 120%, rgba(66, 133, 244, 0.28), transparent 58%),
+              linear-gradient(135deg, rgba(12, 24, 48, 0.6), rgba(0, 0, 0, 0.45));
           }
 
           @keyframes exoraFloatSlow {
@@ -407,16 +407,22 @@ const EventsTimelineWithUpcoming = () => {
           .exora-float-slow {
             animation: exoraFloatSlow 7s ease-in-out infinite;
           }
+
+          .exora-art,
+          .exora-accent-art {
+            filter: hue-rotate(-50deg);
+          }
+
           .tagline-text {
             font-family: 'Space Grotesk', 'Inter', sans-serif;
             color: rgba(255, 255, 255, 0.92);
             text-shadow:
               0 1px 2px rgba(0, 0, 0, 0.7),
-              0 0 10px rgba(176, 130, 255, 0.35);
+              0 0 10px rgba(66, 133, 244, 0.35);
           }
 
           .exora-link:focus-visible {
-            outline: 2px solid rgba(190, 140, 255, 0.8);
+            outline: 2px solid rgba(66, 133, 244, 0.8);
             outline-offset: 4px;
             border-radius: 2rem;
           }

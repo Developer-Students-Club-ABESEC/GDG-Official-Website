@@ -65,7 +65,7 @@ export default function SiteHeader() {
         {/* Developer Groups */}
         <div
           style={{ mixBlendMode: "difference" }}
-          className={`text-white text-xs sm:text-sm lg:text-base tracking-wide ml-0.5
+          className={`text-white text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl tracking-wide ml-0.5
     transition-all duration-500 ease-out
     ${!showBrandText ? "opacity-0 -translate-y-2" : "opacity-100 translate-y-0"}`}
         >
